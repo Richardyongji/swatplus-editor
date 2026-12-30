@@ -61,6 +61,17 @@ def automatic_updates(project_db):
 			if lib.exists_table(conn, 'plants_plt'):
 				lib.delete_table(project_db, 'plants_plt')
 	
+	# Migrate the legacy basin flag column used by pre-4.0 project databases.
+	if lib.exists_table(conn, 'codes_bsn'):
+		codes_bsn_cols = lib.get_column_names(conn, 'codes_bsn')
+		codes_bsn_col_names = [v['name'] for v in codes_bsn_cols]
+		if 'qual2e' not in codes_bsn_col_names:
+			migrator = SqliteMigrator(SqliteDatabase(project_db))
+			if 'i_fpwet' in codes_bsn_col_names:
+				migrate(migrator.rename_column('codes_bsn', 'i_fpwet', 'qual2e'))
+			else:
+				migrate(migrator.add_column('codes_bsn', 'qual2e', IntegerField(default=0)))
+
 	# Disable below due to column name change in 4.0.
 	"""if lib.exists_table(conn, 'codes_bsn'):
 		m = Project_config.get_or_none()
