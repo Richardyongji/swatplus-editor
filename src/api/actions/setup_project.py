@@ -164,7 +164,10 @@ class SetupProject(ExecutableApi):
 					ver = existing_config.gis_version[:3]
 
 				ver = ver.replace('.', '')
-				if int(ver) < 40:
+				# The SWAT+ Editor 4.0+ version requirement applies to QSWAT+ only.
+				# ArcSWAT+ has its own version numbering (e.g. 1.1.1), so applying
+				# the QSWAT+ check to ArcSWAT+ incorrectly blocks ArcSWAT+ projects.
+				if existing_config.gis_type == 'qgis' and int(ver) < 40:
 					raise Exception("QSWAT+ version 4.0 or higher is required for new projects in SWAT+ Editor 4. Please either update your QSWAT+ or use version 3.x of the editor instead.")
 
 			# Run dataset updates if needed
